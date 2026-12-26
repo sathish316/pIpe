@@ -1,11 +1,14 @@
 #!/usr/bin/env ruby
-# To execute with Pushover API key:
-# $ PIPE_PUSHOVER_USER=username PIPE_PUSHOVER_API=apikey ruby examples/hacker_news_pushover_alert.rb
+# frozen_string_literal: true
 
-require 'rubygems'
-require 'pipe'
+# Sends a Pushover notification when a post about Apple is on the Hacker News
+# front page. Run it from cron to get ifttt-style alerts:
+#
+#   PIPE_PUSHOVER_USER=user-key PIPE_PUSHOVER_API=app-token ruby examples/hacker_news_pushover_alert.rb
 
-hacker_news = Pipe::Input::HackerNews.new(url: 'http://apify.heroku.com/api/hacker_news.json')
-iphone5_post = Pipe::Filter::JSONContains.new(attribute: 'title', contains: ' ')
-pushover_message = Pipe::Output::Pushover.new(message: 'Found iPhone 5 post in HackerNews')
-Pipe::Pipe.new(hacker_news, iphone5_post, pushover_message).execute
+require_relative "../lib/pipe" # or `require "pipe"` once the gem is installed
+
+hacker_news = Pipe::Input::HackerNews.new
+apple_post = Pipe::Filter::JSONContains.new(attribute: "title", contains: "Apple")
+pushover_message = Pipe::Output::Pushover.new(message: "Found an Apple post on Hacker News")
+Pipe::Pipe.new(hacker_news, apple_post, pushover_message).execute

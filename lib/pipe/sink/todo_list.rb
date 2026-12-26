@@ -1,3 +1,5 @@
-class Pipe::Sink::TodoList
+# frozen_string_literal: true
 
+# Not implemented yet. See the README to contribute one.
+class Pipe::Sink::TodoList
 end

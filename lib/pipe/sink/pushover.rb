@@ -1,21 +1,26 @@
-require "net/https"
+# frozen_string_literal: true
 
+# Sends a push notification through Pushover (https://pushover.net).
+#
+# Options: user (user key), api_tok (application token), message.
 class Pipe::Sink::Pushover
-  def initialize(options={})
+  API_URL = "https://api.pushover.net/1/messages.json"
+
+  def initialize(options = {})
     @options = options
   end
 
   def post
-    url = URI.parse("https://api.pushover.net/1/messages.json")
-    req = Net::HTTP::Post.new(url.path)
-    req.set_form_data({
-      :token => @options[:api_tok],
-      :user => @options[:user],
-      :message => @options[:message],
+    uri = URI(API_URL)
+    response = Net::HTTP.post_form(uri, {
+      "token" => @options[:api_tok],
+      "user" => @options[:user],
+      "message" => @options[:message]
     })
-    res = Net::HTTP.new(url.host, url.port)
-    res.use_ssl = true
-    res.verify_mode = OpenSSL::SSL::VERIFY_PEER
-    res.start {|http| http.request(req) }
+    unless response.is_a?(Net::HTTPSuccess)
+      raise Pipe::HTTPError, "Pushover returned #{response.code}: #{response.body}"
+    end
+
+    response
   end
 end

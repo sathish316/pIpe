@@ -6,27 +6,30 @@ pIpe is ifttt like library for websites/webservices linked to webservices/smartp
 
 It is the ultimate in web automation. It will even work for website content.
 
-See [Hacker News Gtalk Alert](https://github.com/sathish316/pIpe/blob/master/examples/hacker_news_gtalk_alert.rb) for example
+```ruby
+require "pipe"
 
-```
-hacker_news = Pipe::Input::HackerNews.new(url: 'http://apify.heroku.com/api/hacker_news.json')
-iphone5_post = Pipe::Filter::JSONContains.new(attribute: 'title', contains: 'iPhone5')
-gtalk_message = Pipe::Output::Gtalk.new(recipient: 'john@gmail.com', message: 'Found iPhone 5 post in HackerNews')
-Pipe::Pipe.new(hacker_news, iphone5_post, gtalk_message).execute
-```
-
-To run this alert like ifttt, add [this script](https://github.com/sathish316/pIpe/blob/master/examples/hacker_news_gtalk_alert.rb) to crontab.
-
-To install:
-
-```
-gem install pipe
+hacker_news = Pipe::Input::HackerNews.new
+apple_post = Pipe::Filter::JSONContains.new(attribute: "title", contains: "Apple")
+pushover = Pipe::Output::Pushover.new(message: "Found an Apple post on Hacker News")
+Pipe::Pipe.new(hacker_news, apple_post, pushover).execute
 ```
 
-Add to Gemfile:
+To run this alert like ifttt, add [the example script](examples/hacker_news_pushover_alert.rb) to crontab:
 
 ```
-gem 'pipe'
+*/15 * * * * cd /path/to/pIpe && PIPE_PUSHOVER_USER=... PIPE_PUSHOVER_API=... ruby examples/hacker_news_pushover_alert.rb
+```
+
+### Install
+
+pIpe needs Ruby 3.3 or later, and is developed on Ruby 4.0 (see `.ruby-version`).
+It uses only the Ruby standard library at runtime.
+
+Add to your Gemfile:
+
+```ruby
+gem "pipe", github: "sathish316/pIpe"
 ```
 
 ### Agent skills
@@ -37,50 +40,57 @@ The repo comes with PDLC, pstack and ponytail-review skills for coding agents. [
 .agents/install-skills.sh
 ```
 
+### What works today
+
+| Kind | Class | Notes |
+| --- | --- | --- |
+| Source | `Pipe::Source::JSONFeed` | Any JSON URL |
+| Input | `Pipe::Input::HackerNews` | Front page from the [official Hacker News API](https://github.com/HackerNews/API); `limit:` sets how many stories (default 30) |
+| Filter | `Pipe::Filter::JSONContains` | `attribute:` matches the regular expression `contains:` |
+| Sink | `Pipe::Sink::Pushover` | [Pushover](https://pushover.net) push notifications |
+| Output | `Pipe::Output::Pushover` | Pushover with keys from the environment |
+
+The Gtalk and Growl outputs were removed in 0.1.0 because both services have shut down.
+
+### Settings
+
+For Pushover, set:
+
+```
+PIPE_PUSHOVER_USER   # your user key
+PIPE_PUSHOVER_API    # your application token
+```
+
+### Develop
+
+```
+bundle install
+bundle exec rake        # runs the specs and standardrb
+bundle exec rspec       # specs only
+bundle exec standardrb --fix
+```
+
+Specs use WebMock, so they never call real APIs. CI runs them on Ruby 3.3, 3.4 and 4.0.
+
 ### Contribute
 
-pIpe is still a work in progress and currently works only for JSON content
-source with Gtalk, Pushover and Growl notifications.
+pIpe is still a work in progress. To contribute, fork and fill in one of the
+unfinished sources and sinks in `lib/pipe`. A source has `#get` returning an
+array of items, a filter has `#match?(item)`, and a sink has `#post`.
 
-To contribute, fork and check out unfinished Sources, Sinks, Inputs, Outputs
-
-### Source
-
-Source can be:
+Planned sources:
 
 1. Any json feed
 2. Any xml/rss feed
 3. Any website with changes detected from html
 4. Twitter
 
-### Sink
-
-Events can be notified to:
+Planned sinks:
 
 1. Any webservice
-2. Desktop notifications like Growl
+2. Desktop notifications
 3. iPhone / Android
 4. Email, Instant Message, Text Message
 5. Twitter, Google Calendar, Todo lists etc
 
-### Filter
-
 pIpe has advanced filters and will not be limited to one input and output.
-
-### Settings
-
-In order to configure settings for the Gtalk plugin, you will need to set up
-two environment variables.
-
-For Gtalk
-```
-PIPE_GTALK_USER
-PIPE_GTALK_PASS
-```
-
-For Pushover
-
-```
-PIPE_PUSHOVER_USER
-PIPE_PUSHOVER_API
-```

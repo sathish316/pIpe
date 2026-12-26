@@ -1,33 +1,23 @@
-require 'spec_helper'
+# frozen_string_literal: true
 
-describe Pipe::Pipe do
+RSpec.describe Pipe::Pipe do
   describe "#execute" do
-    it "should execute pipe if filter matched" do
-      input = Pipe::Input::HackerNews.new
-      filter = Pipe::Filter::JSONContains.new(title: 'Clojure')
-      output = Pipe::Output::Gtalk.new(username: 'test', password: 'pass', recipient: 'recipient@gmail.com', message: 'Found clojure post in HackerNews')
+    let(:input) { Pipe::Input::HackerNews.new }
+    let(:filter) { Pipe::Filter::JSONContains.new(attribute: "title", contains: "Clojure") }
+    let(:output) { Pipe::Output::Pushover.new(user: "user", api_tok: "token", message: "Found a Clojure post") }
 
-      input.expects(:get).returns([
-        {'rank' => 1, 'title' => 'Clojure is awesome'}
-        ])
+    it "posts to the output if the filter matches" do
+      input.expects(:get).returns([{"rank" => 1, "title" => "Clojure is awesome"}])
       output.expects(:post)
 
-      pipe = Pipe::Pipe.new(input, filter, output)
-      pipe.execute
+      described_class.new(input, filter, output).execute
     end
 
-    it "should not execute pipe if filter does not match" do
-      input = Pipe::Input::HackerNews.new
-      filter = Pipe::Filter::JSONContains.new(title: 'Clojure')
-      output = Pipe::Output::Gtalk.new(username: 'test', password: 'pass', recipient: 'recipient@gmail.com', message: 'Found clojure post in HackerNews')
-
-      input.expects(:get).returns([
-        {'rank' => 1, 'title' => 'Haskell is awesome'}
-        ])
+    it "does not post if the filter does not match" do
+      input.expects(:get).returns([{"rank" => 1, "title" => "Haskell is awesome"}])
       output.expects(:post).never
 
-      pipe = Pipe::Pipe.new(input, filter, output)
-      pipe.execute
+      described_class.new(input, filter, output).execute
     end
   end
 end
