@@ -29,6 +29,14 @@ Add to Gemfile:
 gem 'pipe'
 ```
 
+### Agent skills
+
+The repo comes with PDLC, pstack and ponytail-review skills for coding agents. [.agents/skills.yaml](.agents/skills.yaml) lists them, and this installs them after a clone:
+
+```
+.agents/install-skills.sh
+```
+
 ### Contribute
 
 pIpe is still a work in progress and currently works only for JSON content

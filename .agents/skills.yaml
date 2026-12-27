@@ -1,0 +1,46 @@
+# Agent skills for this repo, installed by .agents/install-skills.sh.
+#
+# Edit this file, then run .agents/install-skills.sh again: skills you remove
+# here are removed from .agents/skills, and sources you remove are removed from
+# .agents/skills-repos.
+#
+# Each source is a git repo, added as a git submodule in
+# .agents/skills-repos/<name> and pinned to `ref`, a full commit SHA. To update
+# a source, change its ref and run the installer.
+#   path:    folder in that repo with one folder per skill (each has a SKILL.md)
+#   include: skill names or shell globs to install ("*" means every skill)
+#   exclude: optional skill names or globs to leave out
+#
+# Keep to this layout (two-space indents, one value per line): the installer
+# reads it with a small parser so that it needs nothing but git, bash and awk.
+#
+# Skills with per-repo settings keep them in this file too, under a top-level
+# config: section (the pdlc-* skills add theirs on first run, and look for this
+# exact file name). The installer reads only sources:.
+
+sources:
+  # pstack by Lauren Tan, Claude Code port by Michael Denyer (MIT). All skills.
+  # Start with poteto-mode: it routes a task to the right pstack workflow.
+  - name: pstack-claude
+    url: https://github.com/michael-denyer/pstack-claude.git
+    ref: fb2adaf520ca8d6094dc15c3c3e30d0478d51687 # v1.0.1, 2026-12-22
+    path: plugins/pstack/skills
+    include:
+      - "*"
+
+  # Sathish's product development lifecycle skills. Their per-repo settings
+  # go under config: in this file.
+  - name: sathish316-skills
+    url: https://github.com/sathish316/skills.git
+    ref: 820cae984af6d2fefa42b96d72a67168e3a1bc3d # sathish316/skills#14, 2026-12-22
+    path: skills
+    include:
+      - "pdlc-*"
+
+  # Ponytail's PR reviewer (MIT).
+  - name: ponytail
+    url: https://github.com/DietrichGebert/ponytail.git
+    ref: c01848810e995f356b91dfcf5d1d24fa8c5dda67 # 2026-12-14
+    path: skills
+    include:
+      - ponytail-review

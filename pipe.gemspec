@@ -13,7 +13,8 @@ Gem::Specification.new do |s|
 
   s.rubyforge_project = "pipe"
 
-  s.files         = `git ls-files`.split("\n")
+  # Agent skills and instructions are for working on this repo, not part of the gem.
+  s.files         = `git ls-files`.split("\n").reject { |f| f =~ %r{\A(\.agents/|\.claude/|\.gitmodules|AGENTS\.md|CLAUDE\.md)} }
   s.test_files    = `git ls-files -- {test,spec,features}/*`.split("\n")
   s.executables   = `git ls-files -- bin/*`.split("\n").map{ |f| File.basename(f) }
   s.require_paths = ["lib"]
