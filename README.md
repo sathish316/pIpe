@@ -72,6 +72,8 @@ bundle exec standardrb --fix
 
 Specs use WebMock, so they never call real APIs. CI runs them on Ruby 3.3, 3.4 and 4.0.
 
+Coding agents read [AGENTS.md](AGENTS.md) (`CLAUDE.md` links to it) for the commands, layout and conventions.
+
 ### Contribute
 
 pIpe is still a work in progress. To contribute, fork and fill in one of the
